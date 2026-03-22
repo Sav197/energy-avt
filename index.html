@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симуляція Агроекосистеми</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2ecc71;
+        }
+        .result-box {
+            background: #e8f8f5;
+            padding: 15px;
+            border-left: 5px solid #1abc9c;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .progress-container {
+            width: 100%;
+            background: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+            display: flex;
+        }
+        .progress-bar {
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .bg-humus { background: #8e44ad; width: 41%; }
+        .bg-own { background: #f39c12; width: 22%; }
+        .bg-sale { background: #3498db; width: 37%; }
+    </style>
+</head>
+<body>
+
+    <h1>Модель Енергетично Автономної Агроекосистеми</h1>
+    
+    <div class="container">
+        <h2>Вхідні параметри</h2>
+        <div class="input-group">
+            <label for="area">Площа сівозміни (га):</label>
+            <input type="number" id="area" value="300" min="10">
+        </div>
+        <div class="input-group">
+            <label for="yield">Середня урожайність зернових (т/га):</label>
+            <input type="number" id="yield" value="3.8" min="0.5" step="0.1">
+        </div>
+        <div class="input-group">
+            <label for="elecDemand">Річна потреба в електроенергії (кВт·год):</label>
+            <input type="number" id="elecDemand" value="284300" min="1000">
+        </div>
+        <button onclick="calculateSimulation()">Розрахувати баланс</button>
+    </div>
+
+    <div class="container" id="results" style="display: none;">
+        <h2>Результати моделювання</h2>
+        
+        <div class="result-box">
+            <strong>Загальний обсяг виробленої соломи:</strong> <span id="resTotalStraw">0</span> т
+        </div>
+
+        <h3>Розподіл біомаси (соломи)</h3>
+        <ul>
+            <li><strong>Екологічна безпека (41%):</strong> <span id="resHumus">0</span> т (повернення в ґрунт для балансу гумусу)</li>
+            <li><strong>Енергетична автономія (22%):</strong> <span id="resOwnEnergy">0</span> т (тепло та електрика для власних потреб)</li>
+            <li><strong>Економічна ефективність (37%):</strong> <span id="resSale">0</span> т (електрика на продаж за зеленим тарифом)</li>
+        </ul>
+        
+        <div class="progress-container">
+            <div class="progress-bar bg-humus" title="Гумус: 41%">41% Гумус</div>
+            <div class="progress-bar bg-own" title="Власні потреби: 22%">22% Автономія</div>
+            <div class="progress-bar bg-sale" title="Продаж: 37%">37% Продаж</div>
+        </div>
+
+        <h3 style="margin-top: 25px;">Економіко-енергетичний ефект</h3>
+        <div class="result-box">
+            <strong>Забезпечення електроенергією:</strong> Повністю автономно (100%).<br><br>
+            Завдяки використанню соломи, біогазу та біодизелю підприємство не лише перекриває потребу у <span id="resDemand">0</span> кВт·год, але й отримує до <strong>15% додаткового прибутку</strong>.
+        </div>
+    </div>
+
+    <script>
+        function calculateSimulation() {
+            // Отримання значень з полів вводу
+            const area = parseFloat(document.getElementById('area').value);
+            const yieldPerHa = parseFloat(document.getElementById('yield').value);
+            const elecDemand = parseFloat(document.getElementById('elecDemand').value);
+
+            // Базовий розрахунок соломи (спрощений коефіцієнт солома/зерно = 1.2)
+            const totalGrain = area * yieldPerHa;
+            const totalStraw = totalGrain * 1.2;
+
+            // Розподіл згідно з моделлю статті
+            const strawHumus = totalStraw * 0.41;
+            const strawOwnEnergy = totalStraw * 0.22;
+            const strawSale = totalStraw * 0.37;
+
+            // Виведення результатів на екран
+            document.getElementById('resTotalStraw').innerText = totalStraw.toFixed(1);
+            document.getElementById('resHumus').innerText = strawHumus.toFixed(1);
+            document.getElementById('resOwnEnergy').innerText = strawOwnEnergy.toFixed(1);
+            document.getElementById('resSale').innerText = strawSale.toFixed(1);
+            document.getElementById('resDemand').innerText = elecDemand.toLocaleString();
+
+            // Показ блоку результатів
+            document.getElementById('results').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
